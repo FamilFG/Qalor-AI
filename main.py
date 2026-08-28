@@ -63,6 +63,7 @@ app.add_middleware(
 )
 
 app.include_router(ai_router, prefix="/ai", tags=["AI"])
+app.include_router(ai_router, tags=["AI-Direct"])
 
 
 @app.get("/health", tags=["Health"])

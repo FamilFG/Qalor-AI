@@ -1,6 +1,6 @@
 [
   {
-    "name_az": "Dovğа",
+    "name_az": "Dovğa",
     "name_ru": "Довга",
     "name_en": "Dovga",
     "keywords": ["dovga", "dovğa", "довга"],
@@ -178,5 +178,29 @@
     "fat_100g": 8.5,
     "carbs_100g": 24.0,
     "description": "Böyük xəmir torbasında sulu qiymə ət (1 ədəd ≈ 80q / ~170 ккал)."
+  },
+  {
+    "name_az": "Kyuftə Bozbaş",
+    "name_ru": "Кюфта Бозбаш",
+    "name_en": "Kufta Bozbash",
+    "keywords": ["bozbash", "bozbaş", "бозбаш", "kufte", "küftə", "кюфта", "кюфта бозбаш"],
+    "portion_g": 350,
+    "calories_100g": 130,
+    "protein_100g": 8.5,
+    "fat_100g": 7.0,
+    "carbs_100g": 8.0,
+    "description": "Nohud, kartof və böyük ət küftəsi (içində alça) ilə zəngin milli şorba."
+  },
+  {
+    "name_az": "Ovdux",
+    "name_ru": "Овдух (Окрошка по-азербайджански)",
+    "name_en": "Ovdukh",
+    "keywords": ["ovdux", "ovdukh", "овдух", "дограмадж", "dogramac"],
+    "portion_g": 300,
+    "calories_100g": 45,
+    "protein_100g": 3.0,
+    "fat_100g": 1.5,
+    "carbs_100g": 5.0,
+    "description": "Qatıq, su, xiyar, göyərti, sarımsaq və yumurta ilə sərin milli yay şorbası."
   }
 ]

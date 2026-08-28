@@ -1,101 +1,139 @@
 # 📄 Backend Integration Specification: QalorAI AI Microservice
 
-This technical specification is prepared by the **AI Engineer** for the Core Backend team (Java Spring Boot / Node.js / Go).
-
-The AI Microservice (Python FastAPI) is fully developed, tested, and operational. It handles text analysis, voice processing, food image evaluation, macronutrient calculation (Calories, Protein, Fat, Carbs), and intent classification.
+This document is prepared for the Core Backend team (Java Spring Boot / Node.js / Go) to integrate the **QalorAI** AI microservice.
 
 ---
 
 ## 🛠 1. General Integration Parameters
 
 * **Base URL:** `http://<ai-service-host>:8000`
-* **Endpoint:** `POST /ai/chat` (or `POST /chat`)
+* **Endpoints:** 
+  * `POST /ai/chat` (Standard text/image analysis)
+  * `POST /ai/chat/stream` (Server-Sent Events streaming)
+  * `POST /ai/voice` (Multipart voice transcription & analysis)
 * **Headers:** 
   * `Content-Type: application/json`
-  * `X-Internal-API-Key: <INTERNAL_API_KEY>` (Secures internal microservice communication)
+  * `X-Internal-API-Key: <INTERNAL_API_KEY>`
 
 ---
 
 ## 📥 2. Request Payload to AI Microservice
 
-When a mobile app user sends a message, the **Core Backend** fetches the user profile and recent chat history from its database (PostgreSQL/MongoDB) and transmits the following JSON payload:
-
 ```json
 {
-  "message": "User text message or transcribed audio query",
-  "image_base64": null,         // Base64 string if a food image is attached, otherwise null
+  "message": "səhər 2 yumurta və avokado tostu yedim",
+  "image_base64": null,         // Base64 string if food photo attached, otherwise null
   "product_barcode": null,      // Barcode string if scanned, otherwise null
-  "product_name": null,         // Explicit product name selected from search, otherwise null
+  "product_name": null,         // Explicit search query, otherwise null
   "language": "auto",           // "auto" | "az" | "ru" | "en"
-  "history": [                  // Last 6-10 chat messages from database
-    { "role": "user", "content": "I ate pizza yesterday" },
-    { "role": "assistant", "content": "Got it! A standard pizza slice is roughly 1500 kcal total." }
+  "history": [                  // Last 6-10 chat messages from active session
+    { "role": "user", "content": "Dünən pizza yedim" },
+    { "role": "assistant", "content": "Qeydə alındı! Pizzada təxminən 1500 kkal var." }
   ],
   "user_profile": {             // User metadata from 'users' table
     "age": 28,
     "weight_kg": 75.5,
     "goal": "weight_loss",
-    "allergies": "gluten",
-    "custom_notes": "vegan"
+    "allergies": "peanut",
+    "custom_notes": null
   }
 }
 ```
-
-### 🔹 Core Backend Responsibilities:
-1. **User Profile (`user_profile`)**: Query the `users` table on each request to populate age, weight, health goals, and allergies.
-2. **Chat Context (`history`)**: Fetch the **last 6–10 messages** from `chat_messages` for the active conversation session to provide short-term context.
-3. **Voice Messages (Audio)**: Transcribe incoming audio via Speech-to-Text (or route to `/ai/voice`) and populate `message`.
-4. **Food Images**: Convert uploaded food photos into a `base64` string and supply in `image_base64`.
 
 ---
 
 ## 📤 3. Response Payload from AI Microservice
 
-The AI microservice returns the following JSON response:
-
 ```json
 {
-  "answer": "Calculated for a ~250g bowl of Borscht: 🔥 250 Calories, 💪 10g Protein, 🧈 15g Fat, 🍞 30g Carbohydrates...",
+  "answer": "Səhər yeməyiniz uğurla qeydə alındı: 🔥 360 Kalori, 💪 17q Zülal, 🧈 22q Yağ, 🍞 23q Karbohidrat.",
   "intent": "LOG_MEAL",          // "LOG_MEAL" | "QUERY_NUTRITION" | "OFF_TOPIC"
-  "meal_type": "lunch",          // "breakfast" | "lunch" | "dinner" | "snack" | null
+  "meal_type": "breakfast",      // "breakfast" | "lunch" | "dinner" | "snack" | null
   "estimated_macros": {
-    "calories": 250.0,
-    "protein": 10.0,
-    "fat": 15.0,
-    "carbs": 30.0
+    "calories": 360.0,
+    "protein": 17.0,
+    "fat": 22.0,
+    "carbs": 23.0,
+    "fiber": 5.0,
+    "sugar": 2.0,
+    "sodium": 280.0,
+    "water_ml": null
   },
   "product_found": false,
   "product": null,
-  "vision_items": null
+  "logged_items": [
+    {
+      "item_name": "Yumurta (2 ədəd)",
+      "weight_g": 110.0,
+      "calories": 140.0,
+      "protein": 12.0,
+      "fat": 10.0,
+      "carbs": 1.0,
+      "fiber": 0.0,
+      "sugar": 0.0,
+      "sodium": 140.0
+    },
+    {
+      "item_name": "Avokado tostu",
+      "weight_g": 120.0,
+      "calories": 220.0,
+      "protein": 5.0,
+      "fat": 12.0,
+      "carbs": 22.0,
+      "fiber": 5.0,
+      "sugar": 2.0,
+      "sodium": 140.0
+    }
+  ],
+  "vision_items": null,
+  "suggestions": [
+    "Şəkərsiz yaşıl çay",
+    "Portağal şirəsi (200ml)"
+  ]
 }
 ```
 
 ---
 
-## 💾 4. Database Persistence & Business Logic
+## 💾 4. Backend Business Logic Guide
 
-Upon receiving the AI response, the Core Backend executes business logic based on the `intent` field:
+### 🟢 `intent == "LOG_MEAL"`
+1. Display `answer` in chat.
+2. If `logged_items` is provided and non-empty:
+   * Store individual items in the database (e.g. `meal_items` table linked to the meal log) so users can edit or delete specific ingredients in the mobile UI.
+3. Save total entry in `food_diary` (`calories`, `protein`, `fat`, `carbs`, `fiber`, `sugar`, `sodium`, `meal_type`).
+4. Pass `suggestions` as interactive quick-reply chips to the client.
 
-### 🟢 Scenario 1: `intent == "LOG_MEAL"` (User logged food consumption)
-1. Display the response message (`answer`) to the user in chat.
-2. **Food Diary Logging**:
-   * If `estimated_macros.calories != null` ➔ Automatically insert a new record into `food_diary` (or `meals`) table (`calories`, `protein`, `fat`, `carbs`, `meal_type`, `created_at`).
-   * If `estimated_macros.calories == null` ➔ **DO NOT create an empty diary entry**. This indicates the AI is requesting clarification on portion size or ingredients. Display `answer` in chat and await user reply.
+### 🔵 `intent == "QUERY_NUTRITION"`
+1. Save conversation turn to `chat_messages`.
+2. Do not insert records into `food_diary`.
 
-### 🔵 Scenario 2: `intent == "QUERY_NUTRITION"` (Nutritional Q&A / Advice)
-1. Save user message and AI response (`answer`) to `chat_messages`.
-2. Do not write to the food diary.
-
-### 🔴 Scenario 3: `intent == "OFF_TOPIC"` (Non-nutrition queries / Refusal)
-1. Display the refusal text (`answer`) in chat.
-2. Do not write to the food diary.
+### 🔴 `intent == "OFF_TOPIC"`
+1. Display refusal text in chat.
+2. Do not insert records into `food_diary`.
 
 ---
 
-## 📋 5. Backend Engineer Checklist
+## ⚡ 5. Real-Time Streaming (`POST /ai/chat/stream`)
 
-- [ ] **Database Schema**: Implement `chat_messages` (conversation history) and `food_diary` (daily calorie/macro tracking) tables.
-- [ ] **HTTP Client**: Implement client calling `POST /ai/chat` with `X-Internal-API-Key`.
-- [ ] **Context Builder**: Build dynamic context builder aggregating `user_profile` and recent `history` for each outbound AI request.
-- [ ] **Auto-Logging Logic**: Automatically insert into `food_diary` when `LOG_MEAL` is returned with valid non-null macros.
-- [ ] **STT / Voice Pipeline**: Handle user voice input and route transcription to the AI service.
+For streaming responses token-by-token:
+```http
+POST /ai/chat/stream HTTP/1.1
+Host: <ai-service-host>:8000
+Content-Type: application/json
+X-Internal-API-Key: <INTERNAL_API_KEY>
+
+{
+  "message": "How many calories in a bowl of borscht?"
+}
+```
+**Response Format (SSE):**
+```
+data: {"token": "A"}
+
+data: {"token": " standard"}
+
+data: {"token": " bowl..."}
+
+data: [DONE]
+```

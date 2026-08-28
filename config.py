@@ -4,7 +4,7 @@ from typing import Optional
 
 class Settings(BaseSettings):
     NVIDIA_API_KEY: str
-    NVIDIA_MODEL: str = "meta/llama-3.1-8b-instruct"
+    NVIDIA_MODEL: str = "meta/llama-3.2-11b-vision-instruct"
     NVIDIA_VISION_MODEL: str = "meta/llama-3.2-11b-vision-instruct"
     INTERNAL_API_KEY: Optional[str] = None
     ENVIRONMENT: str = "production"

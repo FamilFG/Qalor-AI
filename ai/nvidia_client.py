@@ -3,6 +3,7 @@ import base64
 import io
 import asyncio
 import logging
+from typing import AsyncGenerator
 from PIL import Image
 from openai import AsyncOpenAI
 from fastapi import HTTPException
@@ -18,6 +19,7 @@ if settings.NVIDIA_API_KEY:
     client = AsyncOpenAI(
         base_url="https://integrate.api.nvidia.com/v1",
         api_key=settings.NVIDIA_API_KEY,
+        timeout=20.0,
     )
 else:
     logger.warning("NVIDIA_API_KEY is not set. API calls will fail.")
@@ -32,18 +34,18 @@ if settings.GEMINI_API_KEY:
     except Exception as e:
         logger.warning(f"Failed to initialize Gemini client: {e}")
 
-PRIMARY_TEXT_MODEL = settings.NVIDIA_MODEL
+PRIMARY_TEXT_MODEL = settings.NVIDIA_MODEL or "meta/llama-3.2-11b-vision-instruct"
 TEXT_MODELS_FALLBACK = [
     PRIMARY_TEXT_MODEL,
-    "z-ai/glm-5.2",
-    "google/gemma-3-12b-it",
+    "meta/llama-3.2-11b-vision-instruct",
+    "meta/llama-3.2-90b-vision-instruct",
 ]
 
-PRIMARY_VISION_MODEL = settings.NVIDIA_VISION_MODEL
+PRIMARY_VISION_MODEL = settings.NVIDIA_VISION_MODEL or "meta/llama-3.2-11b-vision-instruct"
 VISION_MODELS_FALLBACK = [
     PRIMARY_VISION_MODEL,
     "meta/llama-3.2-11b-vision-instruct",
-    "microsoft/phi-3-vision-128k-instruct",
+    "meta/llama-3.2-90b-vision-instruct",
 ]
 
 
@@ -67,8 +69,10 @@ def _compress_image_sync(image_base64: str, max_size: int = 1024, quality: int =
     except Exception as e:
         raise HTTPException(status_code=400, detail=f"Invalid or corrupted image_base64 format: {str(e)}")
 
+
 async def compress_image_base64(image_base64: str, max_size: int = 1024, quality: int = 85) -> str:
     return await asyncio.to_thread(_compress_image_sync, image_base64, max_size, quality)
+
 
 @retry(stop=stop_after_attempt(3), wait=wait_fixed(0.3), reraise=True)
 async def ask_text_with_retry(messages: list[dict], model: str, custom_client=None) -> str:
@@ -78,11 +82,11 @@ async def ask_text_with_retry(messages: list[dict], model: str, custom_client=No
     response = await target_client.chat.completions.create(
         model=model,
         messages=messages,
-        max_tokens=1024,
-        temperature=0.6,
-        response_format={"type": "json_object"},
+        max_tokens=1200,
+        temperature=0.5,
     )
     return response.choices[0].message.content
+
 
 async def ask_text(messages: list[dict]) -> str:
     last_exception = None
@@ -95,6 +99,36 @@ async def ask_text(messages: list[dict]) -> str:
 
     raise Exception(f"All AI text models failed. Last error: {last_exception}")
 
+
+async def ask_text_stream(messages: list[dict]) -> AsyncGenerator[str, None]:
+    """
+    Streams text tokens from the primary AI model for SSE endpoints.
+    """
+    if not client:
+        raise ValueError("AI Client is not initialized.")
+        
+    for model in TEXT_MODELS_FALLBACK:
+        try:
+            stream = await client.chat.completions.create(
+                model=model,
+                messages=messages,
+                max_tokens=1200,
+                temperature=0.5,
+                stream=True,
+            )
+            async for chunk in stream:
+                if chunk.choices and len(chunk.choices) > 0:
+                    delta = chunk.choices[0].delta.content
+                    if delta:
+                        yield delta
+            return
+        except Exception as e:
+            logger.warning(f"[AI-Client] Streaming model {model} failed: {e}")
+            continue
+
+    raise Exception("All AI streaming models failed.")
+
+
 @retry(stop=stop_after_attempt(3), wait=wait_fixed(0.3), reraise=True)
 async def ask_vision_with_retry(messages: list[dict], model: str) -> str:
     if not client:
@@ -102,10 +136,11 @@ async def ask_vision_with_retry(messages: list[dict], model: str) -> str:
     response = await client.chat.completions.create(
         model=model,
         messages=messages,
-        max_tokens=1024,
-        temperature=0.6,
+        max_tokens=1200,
+        temperature=0.5,
     )
     return response.choices[0].message.content
+
 
 async def ask_vision(system_prompt: str, user_text: str, image_base64: str) -> str:
     compressed_b64 = await compress_image_base64(image_base64)
@@ -139,9 +174,10 @@ async def ask_vision(system_prompt: str, user_text: str, image_base64: str) -> s
 
     raise Exception(f"All AI vision models failed. Last error: {last_exception}")
 
+
 async def transcribe_audio(file_bytes: bytes, filename: str) -> str:
     """
-    Транскрибирует аудио в текст через NVIDIA / OpenAI Whisper.
+    Transcribes audio to text via NVIDIA / OpenAI Whisper.
     """
     if not client:
         raise ValueError("OpenAI Client is not initialized.")
