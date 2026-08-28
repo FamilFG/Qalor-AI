@@ -1,0 +1,9 @@
+{
+  "message": "abi alma yedim axi, nece kalori edir",
+  "product_barcode": null,
+  "product_name": null,
+  "image_base64": null,
+  "language": "auto",
+  "history": [],
+  "user_profile": null
+}

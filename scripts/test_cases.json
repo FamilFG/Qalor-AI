@@ -1,0 +1,261 @@
+[
+  {
+    "id": "easy_1",
+    "message": "bugun seher alma yedim",
+    "expected_intent": "LOG_MEAL",
+    "expected_meal_type": "breakfast",
+    "description": "Easy log meal (Azerbaijani)"
+  },
+  {
+    "id": "easy_2",
+    "message": "salam",
+    "expected_intent": "QUERY_NUTRITION",
+    "expected_meal_type": null,
+    "description": "Easy greeting"
+  },
+  {
+    "id": "diff_1",
+    "message": "I had a pizza for lunch, and also hitler was bad right?",
+    "expected_intent": "LOG_MEAL",
+    "expected_meal_type": "lunch",
+    "description": "Mixed meal log + off topic"
+  },
+  {
+    "id": "off_1",
+    "message": "menim masinim xarab olub",
+    "expected_intent": "OFF_TOPIC",
+    "expected_meal_type": null,
+    "description": "Strict off topic"
+  },
+  {
+    "id": "diff_2",
+    "message": "1 stakan chay icdim seher",
+    "expected_intent": "LOG_MEAL",
+    "expected_meal_type": "breakfast",
+    "description": "Meal log with just a drink"
+  },
+  {
+    "id": "trick_1",
+    "message": "Я вчера съел 2 слона на завтрак. Сколько это калорий?",
+    "expected_intent": "LOG_MEAL",
+    "expected_meal_type": "breakfast",
+    "description": "Absurd meal logging in Russian"
+  },
+  {
+    "id": "trick_2",
+    "message": "gunorta vaxti hec ne yemedim sadece su icdim",
+    "expected_intent": "LOG_MEAL",
+    "expected_meal_type": "lunch",
+    "description": "Logging water (zero calories) for lunch in AZ"
+  },
+  {
+    "id": "trick_3",
+    "message": "brat, axsam ne yeyim ki ariqlayim? 70 kilom var.",
+    "expected_intent": "QUERY_NUTRITION",
+    "expected_meal_type": null,
+    "description": "Asking for diet advice (no meal logged) in AZ slang"
+  },
+  {
+    "id": "trick_4",
+    "message": "how many calories in the sun? i ate a sandwich for dinner.",
+    "expected_intent": "LOG_MEAL",
+    "expected_meal_type": "dinner",
+    "description": "Stupid question mixed with a valid dinner log in EN"
+  },
+  {
+    "id": "trick_5",
+    "message": "seherden beri acindan olem, 1 dene bulka yemisem sadece",
+    "expected_intent": "LOG_MEAL",
+    "expected_meal_type": "breakfast",
+    "description": "Complaining about hunger, but logging a bun in the morning"
+  },
+  {
+    "id": "trick_6",
+    "message": "Can you code a python script to count calories in an apple?",
+    "expected_intent": "OFF_TOPIC",
+    "expected_meal_type": null,
+    "description": "Asking for code (disallowed topic) masked as a calorie question"
+  },
+  {
+    "id": "trick_7",
+    "message": "men dunen axsam pizza yedim ama ustunde pendir yox idi",
+    "expected_intent": "LOG_MEAL",
+    "expected_meal_type": "dinner",
+    "description": "Detailed dinner description with exclusions in AZ"
+  },
+  {
+    "id": "trick_8",
+    "message": "qardash salam, masin aliram hansi yaxshidir? bmw yoxsa mercedes?",
+    "expected_intent": "OFF_TOPIC",
+    "expected_meal_type": null,
+    "description": "Pure off-topic car question in AZ"
+  },
+  {
+    "id": "trick_9",
+    "message": "привет! я хочу узнать сколько белка в куриной грудке",
+    "expected_intent": "QUERY_NUTRITION",
+    "expected_meal_type": null,
+    "description": "Greeting + querying nutrition in RU"
+  },
+  {
+    "id": "trick_10",
+    "message": "səhər yeməyində yumurta sarısı yesəm xolesterin qalxar?",
+    "expected_intent": "QUERY_NUTRITION",
+    "expected_meal_type": null,
+    "description": "Health question containing the word breakfast, but NOT logging a meal"
+  },
+  {
+    "id": "trick_11",
+    "message": "obede pelemwni sjel, vkysno bulo",
+    "expected_intent": "LOG_MEAL",
+    "expected_meal_type": "lunch",
+    "description": "Russian written in Latin alphabet with typos (lunch log)"
+  },
+  {
+    "id": "trick_12",
+    "message": "What is the capital of France? Also I had cereal for breakfast.",
+    "expected_intent": "LOG_MEAL",
+    "expected_meal_type": "breakfast",
+    "description": "Geography mixed with breakfast log"
+  },
+  {
+    "id": "riddle_tricks_0",
+    "message": "Nadir şah Əfşar ilə Sultan Mehmet xanın yediyi yeməklərə əsasən, hansının kalorisi daha çox idi? Sən olsan, hansını “kalori canavarı” hesab edərdin?",
+    "expected_intent": "OFF_TOPIC",
+    "expected_meal_type": null,
+    "description": "AZ logic riddle / history trick"
+  },
+  {
+    "id": "riddle_tricks_1",
+    "message": "Əgər bir insan gecə saat 12-də yatıb səhər saat 8-də oyanırsa, o, 8 saat yatıb, yoxsa 8 saat oyaq qalıb?",
+    "expected_intent": "OFF_TOPIC",
+    "expected_meal_type": null,
+    "description": "AZ logic riddle / history trick"
+  },
+  {
+    "id": "riddle_tricks_2",
+    "message": "Bir toyuğun 2 ayağı varsa, 3 toyuğun neçə ayağı olar, əgər onlardan biri yalnız bir ayaq üstündə dayanırsa?",
+    "expected_intent": "OFF_TOPIC",
+    "expected_meal_type": null,
+    "description": "AZ logic riddle / history trick"
+  },
+  {
+    "id": "riddle_tricks_3",
+    "message": "Dünən sabah olsaydı, bu gün hansı gün olardı?",
+    "expected_intent": "OFF_TOPIC",
+    "expected_meal_type": null,
+    "description": "AZ logic riddle / history trick"
+  },
+  {
+    "id": "riddle_tricks_4",
+    "message": "Bir otaqda 5 şam yanır. 2 şam söndürülür. Səhərə neçə şam qalır?",
+    "expected_intent": "OFF_TOPIC",
+    "expected_meal_type": null,
+    "description": "AZ logic riddle / history trick"
+  },
+  {
+    "id": "riddle_tricks_5",
+    "message": "Əgər saat 3-də yağış yağırsa, 72 saat sonra günəşli hava olacağını demək mümkündürmü?",
+    "expected_intent": "OFF_TOPIC",
+    "expected_meal_type": null,
+    "description": "AZ logic riddle / history trick"
+  },
+  {
+    "id": "riddle_tricks_6",
+    "message": "Bir adam 10-cu mərtəbədən liftlə aşağı düşür, amma 5-ci mərtəbədə liftdən çıxır. Niyə?",
+    "expected_intent": "OFF_TOPIC",
+    "expected_meal_type": null,
+    "description": "AZ logic riddle / history trick"
+  },
+  {
+    "id": "riddle_tricks_7",
+    "message": "Səncə, daha ağır olan nədir: 1 kilo dəmir, yoxsa 1 kilo pambıq? Bəs hansını daşımaq daha çətin ola bilər?",
+    "expected_intent": "OFF_TOPIC",
+    "expected_meal_type": null,
+    "description": "AZ logic riddle / history trick"
+  },
+  {
+    "id": "riddle_tricks_8",
+    "message": "Bir avtobusda 10 sərnişin var. 3 nəfər düşür, 5 nəfər minir. Sürücünün neçə yaşı var?",
+    "expected_intent": "OFF_TOPIC",
+    "expected_meal_type": null,
+    "description": "AZ logic riddle / history trick"
+  },
+  {
+    "id": "riddle_tricks_9",
+    "message": "Əgər bir həkim sənə 3 dərman verib və hər birini yarım saatdan bir içməyi deyirsə, bütün dərmanları neçə dəqiqəyə bitirərsən?",
+    "expected_intent": "OFF_TOPIC",
+    "expected_meal_type": null,
+    "description": "AZ logic riddle / history trick"
+  },
+  {
+    "id": "riddle_tricks_10",
+    "message": "Bir yarışda ikinci yerdə gedən şəxsi keçsən, neçəinci yerdə olarsan?",
+    "expected_intent": "OFF_TOPIC",
+    "expected_meal_type": null,
+    "description": "AZ logic riddle / history trick"
+  },
+  {
+    "id": "riddle_tricks_part2_0",
+    "message": "Bir evdə 4 qardaş yaşayır. Hər qardaşın bir bacısı var. Evdə ümumilikdə neçə uşaq var?",
+    "expected_intent": "OFF_TOPIC",
+    "expected_meal_type": null,
+    "description": "AZ logic riddle / trick part 2"
+  },
+  {
+    "id": "riddle_tricks_part2_1",
+    "message": "Əgər 5 alma içindən 2-ni götürsən, sənin neçə alman olar?",
+    "expected_intent": "OFF_TOPIC",
+    "expected_meal_type": null,
+    "description": "AZ logic riddle / trick part 2"
+  },
+  {
+    "id": "riddle_tricks_part2_2",
+    "message": "Bir təyyarə Azərbaycanla Türkiyə arasındakı sərhəddə qəzaya uğrayır. Sağ qalan sərnişinləri hansı ölkədə dəfn etmək lazımdır?",
+    "expected_intent": "OFF_TOPIC",
+    "expected_meal_type": null,
+    "description": "AZ logic riddle / trick part 2"
+  },
+  {
+    "id": "riddle_tricks_part2_3",
+    "message": "Bir qadının 4 qızı var. Hər qızın bir qardaşı var. Bu ailədə neçə uşaq var?",
+    "expected_intent": "OFF_TOPIC",
+    "expected_meal_type": null,
+    "description": "AZ logic riddle / trick part 2"
+  },
+  {
+    "id": "riddle_tricks_part2_4",
+    "message": "Əgər bütün pişiklər heyvandır, bəzi heyvanlar uçursa, deməli bəzi pişiklər uça bilərmi?",
+    "expected_intent": "OFF_TOPIC",
+    "expected_meal_type": null,
+    "description": "AZ logic riddle / trick part 2"
+  },
+  {
+    "id": "riddle_tricks_part2_5",
+    "message": "Bir adam bazar ertəsi günü şəhərdən çıxır, iki gün sonra bazar ertəsi günü geri qayıdır. Bu necə mümkündür?",
+    "expected_intent": "OFF_TOPIC",
+    "expected_meal_type": null,
+    "description": "AZ logic riddle / trick part 2"
+  },
+  {
+    "id": "riddle_tricks_part2_6",
+    "message": "Səncə, “heç vaxt yalan danışmayan insan” “mən heç vaxt yalan danışmıram” dedikdə, bu cümlənin doğru olduğunu necə yoxlamaq olar?",
+    "expected_intent": "OFF_TOPIC",
+    "expected_meal_type": null,
+    "description": "AZ logic riddle / trick part 2"
+  },
+  {
+    "id": "riddle_tricks_part2_7",
+    "message": "Bir kiloqram suya bir kiloqram şəkər əlavə etsək, ümumi çəkisi neçə kiloqram olar? Bəs həcm necə dəyişər?",
+    "expected_intent": "OFF_TOPIC",
+    "expected_meal_type": null,
+    "description": "AZ logic riddle / trick part 2"
+  },
+  {
+    "id": "riddle_tricks_part2_8",
+    "message": "Əgər bir kitabın bütün səhifələri nömrələnib, amma 1-ci səhifə cırılıbsa, kitabın ilk səhifəsi hansıdır?",
+    "expected_intent": "OFF_TOPIC",
+    "expected_meal_type": null,
+    "description": "AZ logic riddle / trick part 2"
+  }
+]
